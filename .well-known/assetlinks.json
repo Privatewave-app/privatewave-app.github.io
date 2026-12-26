@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.berloga.privatewave",
+      "sha256_cert_fingerprints": ["9A:0D:8E:04:EA:4D:78:3A:F2:6F:CA:50:82:25:8E:96:57:92:80:6D:AB:D3:B0:3C:C2:02:04:81:FB:6A:7C:FE"]
+    }
+  }
+]
