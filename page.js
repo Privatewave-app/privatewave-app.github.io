@@ -6,7 +6,7 @@ const PLAY = 'https://play.google.com/store/apps/details?id=' + APP
 
 const WORDS = {
   en: {
-    invites: (name) => `${name} invites you to Private Wave`, invited: 'You are invited to Private Wave', number: 'Number',
+    invites: (name) => `${name} invites you to Private Wave`, isThere: (name) => `${name} is in Private Wave`, invited: 'You are invited to Private Wave', number: 'Number',
     about: 'Calls, video calls and messages with your family and friends',
     install: 'Install the app', play: 'Google Play', file: 'Download the file, 110 MB',
     unknown: 'If you take the file, the phone asks whether it may be installed. Allow it: it is the same app as in Google Play.',
@@ -15,7 +15,7 @@ const WORDS = {
     phone: 'Open this link on a phone with Android. The version for iPhone is on its way.', policy: 'Privacy policy'
   },
   ru: {
-    invites: (name) => `${name} приглашает вас в Private Wave`, invited: 'Вас приглашают в Private Wave', number: 'Номер',
+    invites: (name) => `${name} приглашает вас в Private Wave`, isThere: (name) => `${name} в Private Wave`, invited: 'Вас приглашают в Private Wave', number: 'Номер',
     about: 'Звонки, видеозвонки и сообщения с родными и друзьями',
     install: 'Установите приложение', play: 'Google Play', file: 'Скачать файл, 110 МБ',
     unknown: 'Если скачать файл, телефон спросит, можно ли его установить. Разрешите: это то же приложение, что и в Google Play.',
@@ -24,7 +24,7 @@ const WORDS = {
     phone: 'Откройте эту ссылку на телефоне с Android. Версия для iPhone готовится.', policy: 'Политика конфиденциальности'
   },
   uk: {
-    invites: (name) => `${name} запрошує вас до Private Wave`, invited: 'Вас запрошують до Private Wave', number: 'Номер',
+    invites: (name) => `${name} запрошує вас до Private Wave`, isThere: (name) => `${name} у Private Wave`, invited: 'Вас запрошують до Private Wave', number: 'Номер',
     about: 'Дзвінки, відеодзвінки та повідомлення з рідними й друзями',
     install: 'Встановіть застосунок', play: 'Google Play', file: 'Завантажити файл, 110 МБ',
     unknown: 'Якщо завантажити файл, телефон запитає, чи можна його встановити. Дозвольте: це той самий застосунок, що й у Google Play.',
@@ -33,7 +33,7 @@ const WORDS = {
     phone: 'Відкрийте це посилання на телефоні з Android. Версія для iPhone готується.', policy: 'Політика конфіденційності'
   },
   de: {
-    invites: (name) => `${name} lädt dich zu Private Wave ein`, invited: 'Du bist zu Private Wave eingeladen', number: 'Nummer',
+    invites: (name) => `${name} lädt dich zu Private Wave ein`, isThere: (name) => `${name} ist in Private Wave`, invited: 'Du bist zu Private Wave eingeladen', number: 'Nummer',
     about: 'Anrufe, Videoanrufe und Nachrichten mit Familie und Freunden',
     install: 'Installiere die App', play: 'Google Play', file: 'Datei laden, 110 MB',
     unknown: 'Bei der Datei fragt das Telefon, ob sie installiert werden darf. Erlaube es: Es ist dieselbe App wie in Google Play.',
@@ -56,10 +56,11 @@ function invitation() {
   const said = location.hash.slice(1)
   if (!/^[\w%.~@+*-]+(\/[\w%.~+*-]*){0,2}$/.test(said)) return null
   try {
-    const [address, , name] = said.split('/').map(decodeURIComponent)
+    const [address, code, name] = said.split('/').map(decodeURIComponent)
     if (!/^([1-9]\d{8}|[\w.+-]{1,64}@[\w-]{1,63}(\.[\w-]{2,63}){1,3})$/.test(address)) return null
     const isName = name && name.length <= 32 && !/[\p{Cc}\u202A-\u202E\u2066-\u2069:/@]/u.test(name) && !/\d{3}|www/i.test(name.replace(/[\s-]/g, ''))
-    return { said, address, name: isName ? name : '' }
+    // Without a code of the sender it is about somebody else, who need not know of it.
+    return { said, address, name: isName ? name : '', isTheirs: /^[a-z]{10}$/.test(code) }
   } catch (e) {
     return null
   }
@@ -68,8 +69,9 @@ function invitation() {
 function show() {
   const from = invitation()
   const name = from && from.name
-  document.title = name ? words.invites(name) : 'Private Wave'
-  at('title').textContent = name ? words.invites(name) : from ? words.invited : 'Private Wave'
+  const named = name && (from.isTheirs ? words.invites(name) : words.isThere(name))
+  document.title = named || 'Private Wave'
+  at('title').textContent = named || (from ? words.invited : 'Private Wave')
   at('about').textContent = from ? `${words.number}: ${from.address.replace(/^(\d{3})(\d{3})(\d{3})$/, '$1\u00A0$2\u00A0$3')}` : words.about
   at('install').textContent = words.install
   at('play').textContent = words.play
