@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <!-- The app asks where a link was pressed (LinkOrigin.kt), and a browser tells it only with this. -->
+  <meta name="referrer" content="origin">
   <meta property="og:title" content="Private Wave">
   <meta property="og:image" content="https://privatewave-app.github.io/icon.png">
   <title>Private Wave</title>
@@ -25,6 +27,8 @@
       </li>
       <li>
         <h2 id="back">Come back here and press</h2>
+        <p id="then" class="small" hidden></p>
+        <p id="has" class="small" hidden></p>
         <a id="open" class="button yes" href="#">Open Private Wave</a>
       </li>
     </ol>
