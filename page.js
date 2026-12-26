@@ -12,7 +12,7 @@ const WORDS = {
     unknown: 'If you take the file, the phone asks whether it may be installed. Allow it: it is the same app as in Google Play.',
     open: 'Come back here and press', start: 'Open the app, write your name and press “Start”', then: 'You will be in each other\'s contacts at once.', has: (name) => `Is the app here already, or does it not name ${name}? Come back and press`, add: (name) => name ? `Add ${name}` : 'Add the contact', openApp: 'Open Private Wave',
     missing: 'Private Wave is not on this phone yet, or the version is too old. Begin with step 1.',
-    phone: 'Open this link on a phone with Android. The version for iPhone is on its way.', policy: 'Privacy policy'
+    phone: 'Open this link on a phone.', apple: 'Private Wave for iPhone is not in the App Store yet. If it is on this iPhone already, press the button.', policy: 'Privacy policy'
   },
   ru: {
     invites: (name) => `${name} приглашает вас в Private Wave`, isThere: (name) => `${name} в Private Wave`, invited: 'Вас приглашают в Private Wave', number: 'Номер',
@@ -21,7 +21,7 @@ const WORDS = {
     unknown: 'Если скачать файл, телефон спросит, можно ли его установить. Разрешите: это то же приложение, что и в Google Play.',
     open: 'Вернитесь сюда и нажмите', start: 'Откройте приложение, напишите своё имя и нажмите «Начать»', then: 'Вы сразу будете друг у друга в контактах.', has: (name) => `Приложение уже стоит, или ${name} там не появится? Вернитесь сюда и нажмите`, add: (name) => name ? `Добавить: ${name}` : 'Добавить контакт', openApp: 'Открыть Private Wave',
     missing: 'Private Wave на этом телефоне ещё нет, или версия слишком старая. Начните с шага 1.',
-    phone: 'Откройте эту ссылку на телефоне с Android. Версия для iPhone готовится.', policy: 'Политика конфиденциальности'
+    phone: 'Откройте эту ссылку на телефоне.', apple: 'Private Wave для iPhone пока нет в App Store. Если приложение на этом iPhone уже стоит, нажмите кнопку.', policy: 'Политика конфиденциальности'
   },
   uk: {
     invites: (name) => `${name} запрошує вас до Private Wave`, isThere: (name) => `${name} у Private Wave`, invited: 'Вас запрошують до Private Wave', number: 'Номер',
@@ -30,7 +30,7 @@ const WORDS = {
     unknown: 'Якщо завантажити файл, телефон запитає, чи можна його встановити. Дозвольте: це той самий застосунок, що й у Google Play.',
     open: 'Поверніться сюди й натисніть', start: 'Відкрийте застосунок, напишіть своє ім’я та натисніть «Почати»', then: 'Ви одразу будете одне в одного в контактах.', has: (name) => `Застосунок уже є, або ${name} там не з’явиться? Поверніться сюди й натисніть`, add: (name) => name ? `Додати: ${name}` : 'Додати контакт', openApp: 'Відкрити Private Wave',
     missing: 'Private Wave на цьому телефоні ще немає, або версія застаріла. Почніть із кроку 1.',
-    phone: 'Відкрийте це посилання на телефоні з Android. Версія для iPhone готується.', policy: 'Політика конфіденційності'
+    phone: 'Відкрийте це посилання на телефоні.', apple: 'Private Wave для iPhone поки немає в App Store. Якщо застосунок на цьому iPhone вже є, натисніть кнопку.', policy: 'Політика конфіденційності'
   },
   de: {
     invites: (name) => `${name} lädt dich zu Private Wave ein`, isThere: (name) => `${name} ist in Private Wave`, invited: 'Du bist zu Private Wave eingeladen', number: 'Nummer',
@@ -39,7 +39,7 @@ const WORDS = {
     unknown: 'Bei der Datei fragt das Telefon, ob sie installiert werden darf. Erlaube es: Es ist dieselbe App wie in Google Play.',
     open: 'Komm hierher zurück und drücke', start: 'Öffne die App, schreibe deinen Namen und drücke „Los geht’s“', then: 'Ihr seid sofort gegenseitig in den Kontakten.', has: (name) => `Ist die App schon da, oder nennt sie ${name} nicht? Komm zurück und drücke`, add: (name) => name ? `${name} hinzufügen` : 'Kontakt hinzufügen', openApp: 'Private Wave öffnen',
     missing: 'Private Wave ist noch nicht auf diesem Telefon, oder die Version ist zu alt. Beginne mit Schritt 1.',
-    phone: 'Öffne diesen Link auf einem Telefon mit Android. Die Version für das iPhone ist unterwegs.', policy: 'Datenschutzerklärung'
+    phone: 'Öffne diesen Link auf einem Telefon.', apple: 'Private Wave für das iPhone ist noch nicht im App Store. Ist die App schon auf diesem iPhone, drücke den Knopf.', policy: 'Datenschutzerklärung'
   }
 }
 
@@ -111,8 +111,14 @@ function show() {
   at('policy').textContent = words.policy
   // A tablet that asks for the pages of a computer calls itself one.
   const isAndroid = /Android/i.test(navigator.userAgent) || /Linux/i.test(navigator.userAgent) && navigator.maxTouchPoints > 0
+  const isApple = /iPhone|iPad|iPod/i.test(navigator.userAgent) || /Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1
   at('steps').hidden = !isAndroid
   at('phone').hidden = isAndroid
+  // An iPhone opens the app by its own kind of link, and asks before it does.
+  if (isApple) at('phone').textContent = words.apple
+  at('apple').hidden = !isApple
+  at('apple').textContent = at('open').textContent
+  at('apple').href = from ? 'privatewave://add/' + from.said : 'privatewave://open'
 }
 
 addEventListener('hashchange', show)
